@@ -159,6 +159,13 @@ export const advanceUi = {
     modePresentation: "Презентация",
     modePdf: "PDF файл",
     modeText: "Текст",
+    modeVideos: "Видео",
+    videosTitle: "Ознакомление с авансом",
+    videosIntro:
+      "Короткие ролики: как пользоваться авансом и как сотрудники относятся к этой возможности.",
+    videosHow: "Как пользоваться авансом",
+    videosReactions: "Реакции сотрудников",
+    videosEmpty: "Ролики для этого раздела ещё не добавлены.",
     pageCounter: (current: number, total: number) =>
       `Страница ${current} из ${total}`,
     pdfHint:
@@ -179,6 +186,13 @@ export const advanceUi = {
     modePresentation: "Презентация",
     modePdf: "PDF файлы",
     modeText: "Мәтін",
+    modeVideos: "Видео",
+    videosTitle: "Аванспен танысу",
+    videosIntro:
+      "Қысқа бейнелер: авансты қалай пайдалану керек және қызметкерлер бұл мүмкіндікке қалай қарайды.",
+    videosHow: "Авансты қалай пайдалану керек",
+    videosReactions: "Қызметкерлердің пікірі",
+    videosEmpty: "Бұл бөлімге бейнелер әлі қосылмаған.",
     pageCounter: (current: number, total: number) =>
       `${current} / ${total} бет`,
     pdfHint:

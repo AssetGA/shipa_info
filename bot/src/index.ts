@@ -7,7 +7,11 @@ import { Telegraf } from "telegraf";
 import { ObjectId } from "mongodb";
 import {
   getPostsCollection,
+  getVideosCollection,
   parseTitleAndContent,
+  parseVideoKind,
+  parseYoutubeId,
+  type AdvanceVideoDoc,
   type InfoPostDoc,
 } from "./db.js";
 
@@ -52,6 +56,10 @@ bot.start(async (ctx) => {
       "/publish <id> — опубликовать по id",
       "Ответьте /publish на сообщение бота с черновиком",
       "/drafts — список черновиков",
+      "/video howto <ссылка> [название] — ролик «как пользоваться»",
+      "/video reaction <ссылка> [название] — ролик с реакцией",
+      "/video list — список роликов",
+      "/video del <id> — убрать ролик",
       "/help — эта справка",
     ].join("\n")
   );
@@ -60,6 +68,96 @@ bot.start(async (ctx) => {
 bot.command("help", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
   await ctx.reply("Используйте /start для инструкции.");
+});
+
+function kindLabel(kind: AdvanceVideoDoc["kind"]): string {
+  return kind === "howto" ? "как пользоваться" : "реакция";
+}
+
+bot.command("video", async (ctx) => {
+  if (!isAdmin(ctx.from?.id)) return;
+
+  const text = "text" in ctx.message ? ctx.message.text : "";
+  const args = text.replace(/^\/video(?:@\S+)?/i, "").trim();
+  const [head, ...rest] = args.split(/\s+/).filter(Boolean);
+  const action = (head ?? "list").toLowerCase();
+  const col = await getVideosCollection();
+
+  if (action === "list" || action === "список") {
+    const videos = await col.find({}).sort({ createdAt: 1 }).limit(30).toArray();
+    if (videos.length === 0) {
+      await ctx.reply(
+        "Роликов нет.\n/video howto <ссылка> [название]\n/video reaction <ссылка> [название]",
+      );
+      return;
+    }
+    const lines = videos.map(
+      (video) =>
+        `• ${video._id?.toString()} — ${kindLabel(video.kind)} — ${video.title}\n  https://youtu.be/${video.youtubeId}`,
+    );
+    await ctx.reply(["Ролики на сайте:", ...lines].join("\n"));
+    return;
+  }
+
+  if (action === "del" || action === "delete" || action === "удалить") {
+    const id = rest[0] ?? "";
+    if (!ObjectId.isValid(id)) {
+      await ctx.reply("Укажите id из /video list.");
+      return;
+    }
+    const deleted = await col.deleteOne({ _id: new ObjectId(id) });
+    await ctx.reply(
+      deleted.deletedCount === 1 ? "Ролик убран с сайта." : "Ролик не найден.",
+    );
+    return;
+  }
+
+  const kind = parseVideoKind(action);
+  if (!kind) {
+    await ctx.reply(
+      [
+        "Формат:",
+        "/video howto https://youtu.be/xxxxxxxxxxx Название",
+        "/video reaction https://youtu.be/xxxxxxxxxxx Название",
+        "/video list",
+        "/video del <id>",
+      ].join("\n"),
+    );
+    return;
+  }
+
+  const urlToken = rest.find((part) => parseYoutubeId(part));
+  const youtubeId = urlToken ? parseYoutubeId(urlToken) : null;
+  if (!youtubeId) {
+    await ctx.reply("В команде нет ссылки YouTube.");
+    return;
+  }
+
+  const title =
+    rest
+      .filter((part) => part !== urlToken)
+      .join(" ")
+      .trim()
+      .slice(0, 200) || "Ролик";
+
+  const now = new Date();
+  await col.updateOne(
+    { youtubeId },
+    {
+      $set: {
+        youtubeId,
+        title,
+        kind,
+        telegramUserId: ctx.from?.id,
+      },
+      $setOnInsert: { createdAt: now },
+    },
+    { upsert: true },
+  );
+
+  await ctx.reply(
+    `Ролик сохранён (${kindLabel(kind)}): «${title}»\nhttps://youtu.be/${youtubeId}`,
+  );
 });
 
 bot.command("drafts", async (ctx) => {
@@ -188,6 +286,9 @@ bot.on("text", async (ctx) => {
 async function ensureIndexes() {
   const col = await getPostsCollection();
   await col.createIndex({ published: 1, createdAt: -1 });
+  const videos = await getVideosCollection();
+  await videos.createIndex({ youtubeId: 1 }, { unique: true });
+  await videos.createIndex({ kind: 1, createdAt: 1 });
 }
 
 ensureIndexes()

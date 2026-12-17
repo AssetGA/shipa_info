@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { AdvanceNavLink } from "@/components/AdvanceNavLink";
+import { DepartmentLinks } from "@/components/DepartmentLinks";
 import { InfoWindow } from "@/components/InfoWindow";
 import { RefreshButton } from "@/components/RefreshButton";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getMessages } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/locale";
-import { getLatestPublishedPost } from "@/lib/posts";
-import { buildPostBilingualView } from "@/lib/translate/post-view";
+import { getPublishedPosts } from "@/lib/posts";
+import { buildPostsBilingualViews } from "@/lib/translate/post-view";
 
 export const instant = false;
 
@@ -16,14 +17,12 @@ export default async function Home() {
   const locale = await getLocale();
   const t = getMessages(locale);
 
-  let view = null;
+  let views: Awaited<ReturnType<typeof buildPostsBilingualViews>> = [];
   let loadError = false;
 
   try {
-    const post = await getLatestPublishedPost();
-    if (post) {
-      view = await buildPostBilingualView(post);
-    }
+    const posts = await getPublishedPosts(3);
+    views = await buildPostsBilingualViews(posts);
   } catch {
     loadError = true;
   }
@@ -35,7 +34,26 @@ export default async function Home() {
         messages={t}
         brandExtra={<AdvanceNavLink locale={locale} />}
       />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="grid grid-cols-4 gap-2">
+          <DepartmentLinks
+            labels={t}
+            className="flex min-h-9 items-center justify-center rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-center text-xs font-medium leading-tight text-zinc-900 transition hover:bg-zinc-100"
+          />
+          <Link
+            href="/payslip"
+            className="flex min-h-9 items-center justify-center rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-center text-xs font-medium leading-tight text-zinc-900 transition hover:bg-zinc-100"
+          >
+            {t.openPayslip}
+          </Link>
+          <Link
+            href="/advance?view=videos"
+            className="flex min-h-9 items-center justify-center rounded-lg border border-sky-200 bg-sky-50 px-2 py-1.5 text-center text-xs font-medium leading-tight text-sky-900 transition hover:bg-sky-100"
+          >
+            {t.openAdvanceVideos}
+          </Link>
+        </div>
+
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
             {t.homeTitle}
@@ -48,7 +66,7 @@ export default async function Home() {
             {t.loadError}
           </section>
         ) : (
-          <InfoWindow view={view} locale={locale} messages={t} />
+          <InfoWindow views={views} locale={locale} messages={t} />
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -61,7 +79,7 @@ export default async function Home() {
           </Link>
         </div>
       </main>
-      <footer className="mt-auto border-t border-zinc-200/80 py-6 text-center text-sm text-zinc-500">
+      <footer className="mt-auto border-t border-white/70 bg-white/55 py-6 text-center text-sm text-zinc-500 backdrop-blur">
         alma-le.com
       </footer>
     </>

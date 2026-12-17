@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import type { PostBilingualView } from "@/lib/translate/post-view";
 
 type Props = {
-  view: PostBilingualView | null;
+  views: PostBilingualView[];
   locale: Locale;
   messages: Pick<
     Messages,
@@ -16,25 +16,28 @@ type Props = {
   >;
 };
 
-export function InfoWindow({ view, locale, messages }: Props) {
-  if (!view) {
+export function InfoWindow({ views, locale, messages }: Props) {
+  if (views.length === 0) {
     return (
-      <section
-        className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm sm:p-8"
-        aria-label={messages.postLangRu}
-      >
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-zinc-500">{messages.emptyPost}</p>
       </section>
     );
   }
 
   return (
-    <section
-      className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm sm:p-8"
-      aria-label={messages.postLangRu}
-    >
+    <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-sm sm:p-8">
       <p className="mb-4 text-xs text-zinc-500">{messages.postStoredNote}</p>
-      <BilingualPostBlock view={view} locale={locale} messages={messages} />
+      <ul className="flex flex-col gap-6">
+        {views.map((view) => (
+          <li
+            key={view.id}
+            className="border-t border-zinc-100 pt-6 first:border-t-0 first:pt-0"
+          >
+            <BilingualPostBlock view={view} locale={locale} messages={messages} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

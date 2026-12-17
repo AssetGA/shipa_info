@@ -27,3 +27,8 @@ export async function getDb(): Promise<Db> {
 }
 
 export const POSTS_COLLECTION = "posts";
+export const INQUIRIES_COLLECTION = "inquiries";
+export const PAYSLIP_REQUESTS_COLLECTION = "payslip_requests";
+export const ADVANCE_VIDEOS_COLLECTION = "advance_videos";
+export const EMAIL_CODES_COLLECTION = "email_codes";
+export const EMAIL_SESSIONS_COLLECTION = "email_sessions";

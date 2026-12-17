@@ -27,7 +27,19 @@ export default function RootLayout({
       lang="ru"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
+      <body className="flex min-h-full flex-col">
+        <div className="ny-snow" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                left: `${(i * 37) % 100}%`,
+                animationDuration: `${12 + (i % 8) * 2}s`,
+                animationDelay: `${-((i * 1.7) % 16)}s`,
+              }}
+            />
+          ))}
+        </div>
         {children}
       </body>
     </html>

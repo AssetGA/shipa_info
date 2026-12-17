@@ -12,15 +12,94 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+body {
+  color: #172033;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #d7ebfb;
+  background-image:
+    radial-gradient(ellipse 460px 300px at 6% -2%, rgba(255, 206, 110, 0.62), transparent 70%),
+    radial-gradient(ellipse 420px 280px at 98% 0%, rgba(255, 110, 138, 0.38), transparent 68%),
+    radial-gradient(ellipse 360px 260px at 74% 16%, rgba(110, 196, 255, 0.42), transparent 70%),
+    radial-gradient(ellipse 340px 240px at 18% 100%, rgba(130, 214, 168, 0.28), transparent 72%),
+    linear-gradient(180deg, #c5e2f8 0%, #f5faff 46%, #e4f2ff 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 8px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 10px 4px, #fff4c2 2.5px, #f59e0b 3.2px, transparent 4.2px),
+    radial-gradient(circle at 30px 4px, #ffe4e8 2.5px, #e11d48 3.2px, transparent 4.2px),
+    radial-gradient(circle at 50px 4px, #dcfce7 2.5px, #16a34a 3.2px, transparent 4.2px),
+    radial-gradient(circle at 70px 4px, #e0f2fe 2.5px, #0284c7 3.2px, transparent 4.2px);
+  background-size: 80px 8px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.18));
+}
+
+.ny-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-snow span {
+  position: absolute;
+  top: -8vh;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+  animation: ny-fall linear infinite;
+}
+
+.ny-snow span:nth-child(3n) {
+  width: 4px;
+  height: 4px;
+  opacity: 0.75;
+}
+
+.ny-snow span:nth-child(4n) {
+  width: auto;
+  height: auto;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ny-snow span:nth-child(4n)::before {
+  content: "❄";
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 15px;
+  text-shadow: 0 0 8px rgba(186, 230, 253, 0.95);
+}
+
+body > :not(.ny-snow) {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ny-fall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(115vh);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  .ny-snow span {
+    animation: none;
+    opacity: 0;
+  }
 }

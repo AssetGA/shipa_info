@@ -10,17 +10,25 @@ import {
 import { getAdvanceUi } from "@/lib/advance/slides";
 import type { Locale } from "@/lib/i18n/locale";
 import { AdvanceSlider } from "@/components/AdvanceSlider";
+import { AdvanceVideos } from "@/components/AdvanceVideos";
+import type { AdvanceVideo } from "@/lib/advance/videos";
 
 type Props = {
   locale: Locale;
+  videos: AdvanceVideo[];
+  initialMode?: ViewMode;
 };
 
-type ViewMode = "presentation" | "pdf" | "text";
+type ViewMode = "presentation" | "pdf" | "text" | "videos";
 
-export function AdvanceDocumentViewer({ locale }: Props) {
+export function AdvanceDocumentViewer({
+  locale,
+  videos,
+  initialMode = "presentation",
+}: Props) {
   const ui = getAdvanceUi(locale);
   const pages = ADVANCE_PAGE_IMAGES;
-  const [mode, setMode] = useState<ViewMode>("presentation");
+  const [mode, setMode] = useState<ViewMode>(initialMode);
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
@@ -77,6 +85,7 @@ export function AdvanceDocumentViewer({ locale }: Props) {
         {modeButton("presentation", ui.modePresentation)}
         {modeButton("pdf", ui.modePdf)}
         {modeButton("text", ui.modeText)}
+        {modeButton("videos", ui.modeVideos)}
       </div>
 
       {mode === "presentation" && (
@@ -162,6 +171,8 @@ export function AdvanceDocumentViewer({ locale }: Props) {
           <AdvanceSlider locale={locale} />
         </div>
       )}
+
+      {mode === "videos" && <AdvanceVideos locale={locale} videos={videos} />}
 
       {mode === "presentation" && index >= pages.length - 1 && (
         <div className="border-t border-zinc-200 bg-white px-4 py-3 text-center">
